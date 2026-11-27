@@ -134,6 +134,7 @@ then visit `http://localhost:8000`.
 | `?topic=it/paura` | the station's topic |
 | `?speed=3` | everything three times faster, for previewing |
 | `?layout=minimal` | the minimal look, without editing any file |
+| `?theme=crt` | a dimmer grey background for CRT monitors |
 | `?theme=matrix` / `?theme=green` / `?theme=dark` | green on black with falling code / green without it / white on black |
 | `?debug` | shows which attempt is running and how much confidence is left |
 
@@ -186,6 +187,8 @@ From then on, every time it is powered on, the Pi goes straight into its station
 To change a station's topic without connecting to it, put the SD card in any computer and write the topic in `how-to-be-human.txt` on its boot partition. Seven identical SD cards, one line each, make seven stations.
 
 Step-by-step guide, CRT setup (composite PAL/NTSC or VGA) and troubleshooting: **[docs/raspberry-pi.md](docs/raspberry-pi.md)**.
+
+The VGA station we tested used a **Banana Pi BPI-M2 Zero** and a **14-inch IBM G42 CRT** through an active HDMI-to-VGA adapter. It ran offline at **720 × 480 progressive, 59.94 Hz**, with Chromium opening at startup. See the [Banana Pi and IBM G42 setup](docs/raspberry-pi.md#tested-banana-pi-and-ibm-g42-setup) for the configuration.
 
 ## Project structure
 

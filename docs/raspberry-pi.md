@@ -8,6 +8,7 @@ How it works: the Pi logs in automatically on its first console and launches [ca
 - [Installation](#installation)
 - [Changing what it shows](#changing-what-it-shows)
 - [Connecting a CRT](#connecting-a-crt)
+- [Tested Banana Pi and IBM G42 setup](#tested-banana-pi-and-ibm-g42-setup)
 - [For a long exhibition](#for-a-long-exhibition)
 - [Troubleshooting](#troubleshooting)
 
@@ -182,6 +183,42 @@ Some monitors are more comfortable to look at at 75 or 85 Hz: `800x600@75`.
 ### Overscan
 
 CRTs often cut off the edges of the picture. Instead of the firmware overscan settings, increase `display.overscan` (in % of the screen) until the input box and the header are fully visible.
+
+## Tested Banana Pi and IBM G42 setup
+
+| Component | Setup used |
+|---|---|
+| Monitor | IBM G42, type 6540, 14-inch 4:3 VGA CRT |
+| Board | Banana Pi BPI-M2 Zero |
+| Connection | Mini-HDMI to HDMI, then an active HDMI-to-VGA converter |
+| System | Raspbian Stretch, Banana Pi kernel `4.4.55-BPI-M2Z-Kernel`, LXDE and Chromium 65 |
+| Video output | 720 × 480 progressive at 59.94 Hz |
+
+The station ran offline and opened the artwork fullscreen at power-on. It used LightDM automatic login and the LXDE desktop that came with the image. Copy the project to `/boot/how-to-be-human` and create `~/.config/autostart/how-to-be-human.desktop` for the desktop account with the following contents.
+
+```ini
+[Desktop Entry]
+Type=Application
+Name=How to Be Human
+Exec=/bin/bash /boot/how-to-be-human/pi/kiosk.sh --x11
+Terminal=false
+```
+
+Select `display: { theme: 'crt' }` in `config.js` for the dimmer background used on the G42. `/boot/how-to-be-human.txt` selects the question. The launcher uses a separate Chromium profile with translation prompts turned off.
+
+### Video on the vendor 4.4 image
+
+On the tested image, the active boot settings were in `/boot/bananapi/bpi-m2z/linux4.4/720p/uEnv.txt`. Back up that file first. The Allwinner driver takes its HDMI mode from the device tree. The `init_disp` value was still selecting 720p at 50 Hz even when the desktop framebuffer had been resized to 720 × 480. The working configuration sets both the framebuffer size and the physical HDMI mode.
+
+```ini
+crt_disp=/soc@01c00000/disp@01000000
+crt480p=if fdt set ${crt_disp} boot_disp '<0x0>' && fdt set ${crt_disp} screen0_output_mode '<0x2>' && fdt set ${crt_disp} dev0_output_mode '<0x2>' && fdt set ${crt_disp} fb0_width '<0x2d0>' && fdt set ${crt_disp} fb0_height '<0x1e0>' && fdt set ${crt_disp} init_disp '<0x020b0402>'; then echo HDMI 480p requested; else echo HDMI 480p setup failed; fi
+uenvcmd=run ahello abootargs aload_kernel crt480p aboot
+```
+
+Add `crt480p` before the existing `aboot` step and keep the rest of your boot sequence. These device-tree settings are specific to the tested Banana Pi image. [Banana Pi HDMI mode table](https://github.com/BPI-SINOVOIP/BPI-M2P-bsp-4.4/blob/master/linux-sunxi/drivers/video/fbdev/sunxi/disp2/hdmi/hdmi_core.c)
+
+For a black strip at one edge, use the G42's horizontal position and width controls to center and fill the picture. Lowering the contrast can also help if bright areas still flicker. [IBM G42 specifications](https://psref.lenovo.com/syspool/Sys/PDF/withdrawnbook/mwbook.pdf)
 
 ## For a long exhibition
 

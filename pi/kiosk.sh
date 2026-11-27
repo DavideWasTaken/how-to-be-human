@@ -3,6 +3,7 @@
 # How to Be Human — kiosk launcher.
 # Started automatically on tty1 (see install.sh). Opens this station's topic
 # fullscreen with no browser interface, inside the `cage` kiosk compositor.
+# Pass --x11 to launch from an existing X11 desktop session.
 #
 # The topic is chosen, in order of priority, by:
 #   1. how-to-be-human.txt on the SD card boot partition (one line, e.g.
@@ -34,12 +35,38 @@ ARGS="${TOPIC:+topic=$TOPIC}"
 BROWSER="$(command -v chromium || command -v chromium-browser)"
 URL="file://$APP_DIR/index.html${ARGS:+?$ARGS}"
 PROFILE="$HOME/.cache/how-to-be-human/chromium"
-mkdir -p "$PROFILE"
+
+case "${1:---wayland}" in
+  --wayland)
+    DISPLAY_FLAGS=(--ozone-platform=wayland)
+    mkdir -p "$PROFILE" || exit 1
+    ;;
+  --x11)
+    DISPLAY_FLAGS=(--disable-gpu --disable-background-networking --disable-component-update --disable-sync)
+    PROFILE="${XDG_CACHE_HOME:-$HOME/.cache}/how-to-be-human/chromium-no-translate"
+    mkdir -p "$PROFILE/Default" || exit 1
+
+    # Older Chromium versions read this preference before opening the kiosk.
+    PREFS="$PROFILE/Default/Preferences"
+    if [ ! -e "$PREFS" ] && TEMP_PREFS="$(mktemp "$PROFILE/Default/.preferences.XXXXXX")"; then
+      if ! printf '%s\n' '{"translate":{"enabled":false}}' > "$TEMP_PREFS" ||
+        ! mv -- "$TEMP_PREFS" "$PREFS"; then
+        rm -f -- "$TEMP_PREFS"
+      fi
+    fi
+
+    xset s off -dpms 2>/dev/null || true
+    ;;
+  *)
+    printf 'Usage: %s [--wayland|--x11]\n' "$0" >&2
+    exit 2
+    ;;
+esac
 
 exec "$BROWSER" \
   --kiosk \
   --user-data-dir="$PROFILE" \
-  --ozone-platform=wayland \
+  "${DISPLAY_FLAGS[@]}" \
   --noerrdialogs \
   --disable-infobars \
   --no-first-run \

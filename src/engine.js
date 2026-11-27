@@ -48,7 +48,7 @@
       overscan: 4,
       layout: 'chat',       // 'chat' (assistant interface) | 'minimal' (only the words, large)
       font: null,           // 'sans' | 'serif' — null: sans for chat, serif for minimal
-      theme: 'light',       // 'light' | 'gray' | 'matrix' (green on black, falling code) | 'green' (the same, no falling code) | 'dark' (white on black)
+      theme: 'light',       // 'light' | 'gray' | 'crt' (dimmer chat) | 'matrix' | 'green' | 'dark'
       rain: true,           // with the matrix theme: the dim falling code behind the words
       cursor: null,         // 'dot' | 'bar' | 'block' — null: dot for chat, bar for minimal
       showHeader: true,
@@ -439,7 +439,7 @@
       const max = this.b.maxKeptChars;
       while (max && this.glyphs.length > max) {
         const text = this.glyphs.map((g) => g.c).join('');
-        const cut = text.trimEnd().lastIndexOf('\n\n');
+        const cut = text.replace(/\s+$/, '').lastIndexOf('\n\n');
         await this.sleep(rand(0.8, 1.8));
         await this.eraseTo(cut > 0 ? cut : 0);
       }
